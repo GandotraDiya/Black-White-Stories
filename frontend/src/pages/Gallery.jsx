@@ -105,12 +105,10 @@ const Gallery = () => {
           : `${import.meta.env.VITE_API_URL}/images/category/${activeCategory}`;
         const res = await axios.get(url);
         
-        // Task 6: API Validation
-        const validImages = res.data.filter(img => img && img.image_url && img.public_id && (img.category_id || img.category_name));
-        
-        // Task 5: Deduplication by public_id
-        const uniqueImages = validImages.filter((img, index, self) => 
-          index === self.findIndex(i => i.public_id === img.public_id)
+        const validImages = res.data.filter(img => img && img.image_url && img.cloudinary_public_id);
+
+        const uniqueImages = validImages.filter((img, index, self) =>
+          index === self.findIndex(i => i.cloudinary_public_id === img.cloudinary_public_id)
         );
 
         setAllImages(uniqueImages);
