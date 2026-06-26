@@ -18,8 +18,29 @@ const app = express();
 
 // Middleware
 app.use(helmet());
+
+const normalizeOrigin = (value) => value ? value.trim().replace(/\/$/, '') : '';
+const allowedOrigins = [
+    process.env.FRONTEND_URL,
+    process.env.CORS_ORIGIN,
+    'http://localhost:5173',
+    'http://localhost:3000',
+    'http://127.0.0.1:5173',
+    'http://127.0.0.1:3000',
+    'https://black-white-stories.vercel.app'
+].map(normalizeOrigin).filter(Boolean);
+
 const corsOptions = {
-    origin: process.env.FRONTEND_URL || process.env.CORS_ORIGIN || 'http://localhost:5173',
+    origin: (origin, callback) => {
+        const normalizedOrigin = normalizeOrigin(origin);
+        if (!origin || allowedOrigins.includes(normalizedOrigin) || /https:\/\/.*\.vercel\.app$/i.test(normalizedOrigin)) {
+            callback(null, true);
+            return;
+        }
+        callback(new Error('Not allowed by CORS'));
+    },
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
     optionsSuccessStatus: 200,
     credentials: true
 };
